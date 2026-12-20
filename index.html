@@ -19,7 +19,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
   .kopf { max-width:640px; margin:0 auto; padding:10px 14px; }
   .kopf img { display:block; height:48px; width:auto; max-width:100%; }
   .titelband { background:var(--rot); color:#fff; padding:12px 16px; }
-  .titelband h1 { margin:0 auto; max-width:640px; font-size:20px; }
+  .titelband h1 { margin:0 auto; max-width:640px; font-size:20px; text-align:center; }
   main { max-width:640px; margin:0 auto; padding:14px; }
   .card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.12); margin-bottom:14px; }
   label.l { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; }
@@ -35,8 +35,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
   .chips span { display:block; text-align:center; padding:11px 8px; border:1px solid var(--rand); border-radius:8px; cursor:pointer; font-size:15px; }
   .chips input:checked + span { background:var(--rot); color:#fff; border-color:var(--rot); font-weight:600; }
   .chips input:focus-visible + span { outline:2px solid var(--rot); outline-offset:2px; }
-  .modus { margin-bottom:6px; }
-  .modus span { font-weight:600; }
+  .modus { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px; }
+  @media (max-width:520px) { .modus { grid-template-columns:1fr; } }
+  .modus label { display:block; }
+  .modus input { position:absolute; opacity:0; }
+  .karte { display:block; height:100%; border:2px solid var(--rand); border-radius:10px; padding:12px; cursor:pointer; }
+  .modus input:checked + .karte { border-color:var(--rot); background:#fdecea; }
+  .modus input:focus-visible + .karte { outline:2px solid var(--rot); outline-offset:2px; }
+  .kt { display:block; font-weight:700; font-size:16px; }
+  .kf { display:block; font-size:12px; font-weight:700; color:var(--rot); text-transform:uppercase; letter-spacing:.3px; margin:3px 0 6px; }
+  .kd { display:block; font-size:13px; color:#555; }
   .info { font-size:13px; color:#555; background:var(--grau); border-radius:8px; padding:9px 12px; margin:10px 0 0; }
   .hint { font-size:12px; color:#666; margin-top:4px; }
   .drop { display:block; text-align:center; padding:18px; border:2px dashed var(--rand); border-radius:8px; cursor:pointer; color:#555; }
@@ -94,9 +102,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
 
   <!-- ===== Formular: Anforderung / Idee zur Freigabe ===== -->
   <form class="card" id="form" hidden autocomplete="off">
-    <div class="chips modus" id="modus">
-      <label><input type="radio" name="art" value="Anforderung" checked><span>Beitrag anfordern</span></label>
-      <label><input type="radio" name="art" value="Freigabe"><span>Idee zur Freigabe</span></label>
+    <div class="modus" id="modus">
+      <label><input type="radio" name="art" value="Anforderung" checked>
+        <span class="karte"><span class="kt">📝 Beitrag anfordern</span>
+          <span class="kf">Für Kommandanten &amp; Führungskräfte</span>
+          <span class="kd">Du brauchst einen Beitrag? Die Redaktion schreibt und veröffentlicht ihn für dich.</span></span></label>
+      <label><input type="radio" name="art" value="Freigabe">
+        <span class="karte"><span class="kt">💡 Idee zur Freigabe</span>
+          <span class="kf">Für die Redaktion</span>
+          <span class="kd">Du hast eine Idee oder einen fertigen Text? Die Kommandanten prüfen und geben frei.</span></span></label>
     </div>
     <div class="info" id="artInfo"></div>
 
@@ -326,8 +340,8 @@ function artAnwenden() {
   const frei = aktuelleArt() === 'Freigabe';
   $('nameLabel').textContent = frei ? 'Wer reicht ein?' : 'Wer fordert an?';
   $('artInfo').textContent = frei
-    ? 'Du hast eine Idee für einen Beitrag? Die Kommandanten bekommen eine Mail mit Link und können freigeben, ändern, zurückgeben oder ablehnen.'
-    : 'Du möchtest, dass die Redaktion einen Beitrag veröffentlicht? Die Empfänger bekommen deine Anforderung per Mail.';
+    ? 'Ablauf: Die Kommandanten bekommen eine Mail mit Link. Sie geben den Beitrag frei, ändern ihn, schicken ihn zurück oder lehnen ihn ab. Du bekommst die Entscheidung per Mail.'
+    : 'Ablauf: Die Redaktion bekommt deine Anforderung per Mail und kümmert sich um den Beitrag.';
   $('datumHint').textContent = frei ? 'Geplantes Veröffentlichungsdatum.' : 'Gewünschtes Veröffentlichungsdatum.';
   $('senden').textContent = frei ? 'Zur Freigabe einreichen' : 'Anfordern';
 }
