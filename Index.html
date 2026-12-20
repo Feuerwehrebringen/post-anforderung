@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- ============================================================
+     EINSTELLUNG FÜR GITHUB: hier die Apps-Script-Web-App-URL eintragen (endet auf /exec).
+     Leer lassen, solange die Seite direkt von Apps Script ausgeliefert wird.
+     ============================================================ -->
+<script>
+const API_URL = '';   // z. B. 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9tlAFqncblS1K3UlXnks3nhRyVKWErlP-Dw4KcA0f3lSpT/exec'
+</script>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -249,10 +256,6 @@
 <!-- Wird von Apps Script befüllt (Freigabe-Link). Außerhalb von Apps Script (GitHub Pages) ungültig → Fallback auf die Adresszeile. -->
 <script id="startdata" type="application/json"><?!= start ?></script>
 <script>
-// Leer lassen, solange die Seite direkt von Apps Script ausgeliefert wird.
-// Für GitHub Pages: hier die Web-App-URL (endet auf /exec) eintragen.
-const API_URL = '';
-
 function call(action, payload) {
   return new Promise((resolve, reject) => {
     const fertig = r => (r && r.ok) ? resolve(r.data) : reject(new Error((r && r.error) || 'Unbekannter Fehler'));
