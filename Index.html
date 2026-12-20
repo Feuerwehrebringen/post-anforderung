@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post anfordern – FF Ebringen</title>
+<style>
+  :root { --rot:#b30000; --rot-d:#8a0000; --grau:#f3f3f3; --rand:#d6d6d6; --text:#222; --gruen:#2e7d32; --orange:#b26a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--grau); }
+  header { background:var(--rot); color:#fff; padding:18px 16px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  main { max-width:640px; margin:0 auto; padding:14px; }
+  .card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.12); margin-bottom:14px; }
+  label.l { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; }
+  label.l.erst { margin-top:0; }
+  input[type=text], input[type=date], input[type=password], select, textarea {
+    width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--rand); border-radius:8px; background:#fff; font-family:inherit; }
+  textarea { min-height:150px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--rot); border-color:var(--rot); }
+  input:disabled, select:disabled, textarea:disabled { background:#f5f5f5; color:#555; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips label { flex:1 1 140px; }
+  .chips input { position:absolute; opacity:0; }
+  .chips span { display:block; text-align:center; padding:11px 8px; border:1px solid var(--rand); border-radius:8px; cursor:pointer; font-size:15px; }
+  .chips input:checked + span { background:var(--rot); color:#fff; border-color:var(--rot); font-weight:600; }
+  .chips input:focus-visible + span { outline:2px solid var(--rot); outline-offset:2px; }
+  .modus { margin-bottom:6px; }
+  .modus span { font-weight:600; }
+  .info { font-size:13px; color:#555; background:var(--grau); border-radius:8px; padding:9px 12px; margin:10px 0 0; }
+  .hint { font-size:12px; color:#666; margin-top:4px; }
+  .drop { display:block; text-align:center; padding:18px; border:2px dashed var(--rand); border-radius:8px; cursor:pointer; color:#555; }
+  .drop:hover { border-color:var(--rot); color:var(--rot); }
+  #bilder { display:none; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-top:10px; }
+  .thumb { position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:#eee; display:flex; align-items:center; justify-content:center; font-size:11px; color:#666; text-align:center; padding:4px; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb button { position:absolute; top:4px; right:4px; width:26px; height:26px; border:0; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:16px; line-height:1; cursor:pointer; }
+  .btn { width:100%; margin-top:14px; padding:14px; font-size:17px; font-weight:600; color:#fff; background:var(--rot); border:0; border-radius:8px; cursor:pointer; }
+  .btn:hover { background:var(--rot-d); }
+  .btn:disabled { background:#999; cursor:default; }
+  .btn.gruen { background:var(--gruen); }
+  .btn.orange { background:var(--orange); }
+  .btn.sek { background:#fff; color:var(--rot); border:2px solid var(--rot); }
+  .btn.grau { background:#fff; color:#555; border:2px solid #aaa; }
+  .fehler { background:#fdecea; color:#8a0000; border:1px solid #f5b5b0; border-radius:8px; padding:10px 12px; margin-top:14px; font-size:14px; display:none; white-space:pre-wrap; }
+  .warn { background:#fff6e0; color:#6b4a00; border-color:#f0d28a; }
+  .prog { display:none; margin-top:14px; font-size:14px; }
+  .bar { height:8px; background:#e5e5e5; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .bar div { height:100%; width:0; background:var(--rot); transition:width .2s; }
+  .ok { text-align:center; padding:10px 0; }
+  .ok .haken { font-size:54px; color:var(--gruen); line-height:1; }
+  .ok h2 { margin:8px 0; }
+  .nr { display:inline-block; background:var(--grau); padding:4px 12px; border-radius:6px; font-weight:600; letter-spacing:.5px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:13px; font-weight:600; background:#fff6e0; color:#6b4a00; }
+  .badge.fertig { background:var(--grau); color:#333; }
+  .meta { font-size:14px; color:#555; margin:0 0 4px; }
+  .banner { background:#fff6e0; border:1px solid #f0d28a; color:#6b4a00; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+  a.link { color:var(--rot); }
+  .foot { text-align:center; font-size:13px; margin:6px 0 24px; }
+  .aleiste { display:flex; gap:8px; flex-wrap:wrap; }
+  .aleiste select, .aleiste input { flex:1 1 150px; }
+  .eintrag { background:#fff; border-radius:10px; padding:12px 14px; box-shadow:0 1px 3px rgba(0,0,0,.12); margin-bottom:10px; cursor:pointer; }
+  .eintrag:hover { outline:2px solid var(--rot); }
+  .ez { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:13px; color:#555; }
+  .et { font-weight:600; margin:4px 0; }
+  .em { font-size:13px; color:#666; }
+  .en { font-size:13px; margin-top:6px; background:#fff6e0; border-radius:6px; padding:4px 8px; }
+  .badge.s-neu { background:#fdecea; color:#8a0000; }
+  .badge.s-ok { background:#e3f2e5; color:#1b5e20; }
+  .badge.s-grau { background:var(--grau); color:#444; }
+  .gespeichert { background:#e3f2e5; color:#1b5e20; border-radius:8px; padding:9px 12px; margin-bottom:10px; font-size:14px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titel">Post anfordern</h1>
+  <p>Freiwillige Feuerwehr Ebringen</p>
+</header>
+
+<main>
+  <div class="card" id="laden">Wird geladen …</div>
+
+  <!-- ===== Formular: Anforderung / Idee zur Freigabe ===== -->
+  <form class="card" id="form" hidden autocomplete="off">
+    <div class="chips modus" id="modus">
+      <label><input type="radio" name="art" value="Anforderung" checked><span>Beitrag anfordern</span></label>
+      <label><input type="radio" name="art" value="Freigabe"><span>Idee zur Freigabe</span></label>
+    </div>
+    <div class="info" id="artInfo"></div>
+
+    <label class="l" for="name" id="nameLabel">Wer fordert an?</label>
+    <select id="name" required></select>
+
+    <label class="l">Wo soll der Beitrag erscheinen?</label>
+    <div class="chips" id="kanaele"></div>
+
+    <label class="l" for="thema">Thema</label>
+    <input type="text" id="thema" maxlength="120" placeholder="z. B. Hauptübung am Gerätehaus" required>
+
+    <label class="l" for="text">Text</label>
+    <textarea id="text" maxlength="5000" placeholder="Was soll im Beitrag stehen? Stichpunkte reichen." required></textarea>
+
+    <label class="l" for="datum">Datum</label>
+    <input type="date" id="datum" required>
+    <div class="hint" id="datumHint">Gewünschtes Veröffentlichungsdatum.</div>
+
+    <label class="l">Bilder (optional)</label>
+    <label class="drop" for="bilder">📷 Bilder auswählen oder aufnehmen</label>
+    <input type="file" id="bilder" accept="image/*" multiple>
+    <div class="hint" id="bilderHint"></div>
+    <div class="thumbs" id="thumbs"></div>
+
+    <div id="codeBox" hidden>
+      <label class="l" for="code">Zugangscode</label>
+      <input type="password" id="code" autocomplete="off">
+    </div>
+
+    <div class="fehler" id="fehler" role="alert"></div>
+    <div class="prog" id="prog"><span id="progText"></span><div class="bar"><div id="progBar"></div></div></div>
+
+    <button class="btn" type="submit" id="senden">Anfordern</button>
+  </form>
+
+  <div class="card ok" id="fertig" hidden>
+    <div class="haken">✔</div>
+    <h2 id="fertigTitel">Anforderung eingegangen</h2>
+    <p><span class="nr" id="nr"></span></p>
+    <p id="fertigText"></p>
+    <div class="fehler warn" id="warn"></div>
+    <button class="btn sek" id="neu" type="button">Weiterer Beitrag</button>
+  </div>
+
+  <!-- ===== Freigabe-Seite für die Kommandanten (Link aus der Mail) ===== -->
+  <div id="freigabe" hidden>
+    <div class="card">
+      <p class="meta"><span class="nr" id="fNr"></span> <span class="badge" id="fStatus"></span></p>
+      <p class="meta" id="fVon"></p>
+      <div class="banner" id="fBanner" hidden></div>
+
+      <label class="l" for="fKanal">Kanal</label>
+      <select id="fKanal"></select>
+
+      <label class="l" for="fThema">Thema</label>
+      <input type="text" id="fThema" maxlength="120">
+
+      <label class="l" for="fText">Text</label>
+      <textarea id="fText" maxlength="5000"></textarea>
+
+      <label class="l" for="fDatum">Datum der Veröffentlichung</label>
+      <input type="date" id="fDatum">
+
+      <div id="fBilderBox" hidden>
+        <label class="l">Bilder</label>
+        <div class="thumbs" id="fThumbs"></div>
+        <div class="hint"><a class="link" id="fOrdner" href="#" target="_blank" rel="noopener">Alle Bilder in Google Drive öffnen</a></div>
+      </div>
+    </div>
+
+    <div class="card" id="fEntscheidung">
+      <label class="l erst" for="fName">Wer entscheidet?</label>
+      <select id="fName"></select>
+
+      <label class="l" for="fKommentar">Kommentar <span style="font-weight:400;color:#666">(bei „Überarbeiten“ Pflicht)</span></label>
+      <textarea id="fKommentar" style="min-height:90px" maxlength="2000" placeholder="z. B. Bitte Bild tauschen, Datum anpassen …"></textarea>
+
+      <div class="fehler" id="fFehler" role="alert"></div>
+      <button class="btn gruen" id="bFrei" type="button">✔ Freigeben (mit meinen Änderungen)</button>
+      <button class="btn orange" id="bUeb" type="button">↩ Zur Überarbeitung zurückgeben</button>
+      <button class="btn grau" id="bAbl" type="button">✕ Ablehnen</button>
+    </div>
+
+    <div class="card ok" id="fFertig" hidden>
+      <div class="haken">✔</div>
+      <h2 id="fFertigTitel"></h2>
+      <p id="fFertigText"></p>
+      <div class="fehler warn" id="fWarn"></div>
+    </div>
+  </div>
+
+  <p class="foot" id="foot" hidden><a href="#" class="link" id="adminLink">🔒 Übersicht für die Redaktion</a></p>
+
+  <!-- ===== Übersicht: alle Anforderungen ansehen und bearbeiten ===== -->
+  <div id="admin" hidden>
+    <div class="card" id="aPin">
+      <label class="l erst" for="pin">PIN für die Übersicht</label>
+      <input type="password" id="pin" autocomplete="off">
+      <div class="fehler" id="aPinFehler" role="alert"></div>
+      <button class="btn" id="aPinOk" type="button">Öffnen</button>
+      <button class="btn grau" id="aZurueck1" type="button">← Zurück zum Formular</button>
+    </div>
+
+    <div id="aListeBox" hidden>
+      <div class="card">
+        <div class="aleiste">
+          <select id="aFilter"></select>
+          <input type="text" id="aSuche" placeholder="Suchen (Nr., Thema, Name)">
+        </div>
+        <div class="hint" id="aAnzahl"></div>
+        <button class="btn grau" id="aZurueck2" type="button">← Zum Formular</button>
+      </div>
+      <div class="gespeichert" id="aInfo" hidden></div>
+      <div id="aListe"></div>
+    </div>
+
+    <div id="aDetail" hidden>
+      <div class="card">
+        <div id="aDLaden">Wird geladen …</div>
+        <div id="aDInhalt" hidden>
+          <p class="meta"><span class="nr" id="aDNr"></span> <span class="badge" id="aDArt"></span></p>
+          <p class="meta" id="aDVon"></p>
+          <div class="banner" id="aDEntsch" hidden></div>
+
+          <label class="l" for="aDStatus">Status</label>
+          <select id="aDStatus"></select>
+
+          <label class="l" for="aDKanal">Kanal</label>
+          <select id="aDKanal"></select>
+
+          <label class="l" for="aDThema">Thema</label>
+          <input type="text" id="aDThema" maxlength="120">
+
+          <label class="l" for="aDText">Text</label>
+          <textarea id="aDText" maxlength="5000"></textarea>
+
+          <label class="l" for="aDDatum">Datum</label>
+          <input type="date" id="aDDatum">
+
+          <div id="aDBilderBox" hidden>
+            <label class="l">Bilder</label>
+            <div class="thumbs" id="aDThumbs"></div>
+          </div>
+          <div class="hint"><a class="link" id="aDOrdner" href="#" target="_blank" rel="noopener">Ordner in Google Drive öffnen</a></div>
+
+          <label class="l" for="aDNotiz">Interne Notiz</label>
+          <textarea id="aDNotiz" style="min-height:70px" maxlength="2000" placeholder="Nur für die Redaktion sichtbar"></textarea>
+
+          <div class="fehler" id="aDFehler" role="alert"></div>
+          <button class="btn" id="aDSpeichern" type="button">Speichern</button>
+          <button class="btn grau" id="aDZurueck" type="button">← Zur Liste</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Wird von Apps Script befüllt (Freigabe-Link). Außerhalb von Apps Script (GitHub Pages) ungültig → Fallback auf die Adresszeile. -->
+<script id="startdata" type="application/json"><?!= start ?></script>
+<script>
+// Leer lassen, solange die Seite direkt von Apps Script ausgeliefert wird.
+// Für GitHub Pages: hier die Web-App-URL (endet auf /exec) eintragen.
+const API_URL = '';
+
+function call(action, payload) {
+  return new Promise((resolve, reject) => {
+    const fertig = r => (r && r.ok) ? resolve(r.data) : reject(new Error((r && r.error) || 'Unbekannter Fehler'));
+    if (!API_URL && window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(fertig)
+        .withFailureHandler(e => reject(new Error(e && e.message || String(e))))
+        .api(action, payload);
+    } else {
+      // text/plain vermeidet den CORS-Preflight bei Apps-Script-Web-Apps
+      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
+        .then(r => r.json()).then(fertig).catch(reject);
+    }
+  });
+}
+
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function heute() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function merke(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function erinnere(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+let cfg = null;
+let dateien = [];
+let START = {};
+try { START = JSON.parse($('startdata').textContent) || {}; } catch (e) { START = {}; }
+if (!START.freigabe) {
+  const q = new URLSearchParams(location.search);
+  START = { freigabe: q.get('freigabe') || '', t: q.get('t') || '', ansicht: q.get('ansicht') || '' };
+}
+
+async function start() {
+  if (START.freigabe) return startFreigabe();
+  try {
+    cfg = await call('config', {});
+  } catch (e) {
+    $('laden').textContent = 'Konnte nicht geladen werden: ' + e.message;
+    return;
+  }
+  $('titel').textContent = cfg.titel;
+  document.title = cfg.titel + ' – FF Ebringen';
+  $('name').innerHTML = '<option value="">– bitte wählen –</option>' +
+    cfg.namen.map(n => '<option>' + esc(n) + '</option>').join('');
+  $('kanaele').innerHTML = cfg.kanaele.map((k, i) =>
+    '<label><input type="radio" name="kanal" value="' + esc(k) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(k) + '</span></label>').join('');
+  $('codeBox').hidden = !cfg.codeNoetig;
+  $('bilderHint').textContent = 'Bis zu ' + cfg.maxBilder + ' Bilder.';
+  $('datum').value = heute();
+  $('datum').min = heute();
+  const n = erinnere('postName'); if (n && cfg.namen.indexOf(n) >= 0) $('name').value = n;
+  document.querySelectorAll('input[name=art]').forEach(r => r.addEventListener('change', artAnwenden));
+  artAnwenden();
+  $('laden').hidden = true;
+  $('form').hidden = false;
+  $('foot').hidden = false;
+  if (START.ansicht === 'uebersicht') adminOeffnen();
+}
+
+function aktuelleArt() { return document.querySelector('input[name=art]:checked').value; }
+function artAnwenden() {
+  const frei = aktuelleArt() === 'Freigabe';
+  $('nameLabel').textContent = frei ? 'Wer reicht ein?' : 'Wer fordert an?';
+  $('artInfo').textContent = frei
+    ? 'Du hast eine Idee für einen Beitrag? Die Kommandanten bekommen eine Mail mit Link und können freigeben, ändern, zurückgeben oder ablehnen.'
+    : 'Du möchtest, dass die Redaktion einen Beitrag veröffentlicht? Die Empfänger bekommen deine Anforderung per Mail.';
+  $('datumHint').textContent = frei ? 'Geplantes Veröffentlichungsdatum.' : 'Gewünschtes Veröffentlichungsdatum.';
+  $('senden').textContent = frei ? 'Zur Freigabe einreichen' : 'Anfordern';
+}
+
+// ── Bilder ──
+$('bilder').addEventListener('change', e => {
+  for (const f of e.target.files) {
+    if (dateien.length >= cfg.maxBilder) { zeigeFehler('Maximal ' + cfg.maxBilder + ' Bilder.'); break; }
+    if (!/^image\//.test(f.type)) continue;
+    dateien.push(f);
+  }
+  e.target.value = '';
+  zeichneThumbs();
+});
+
+function zeichneThumbs() {
+  $('thumbs').innerHTML = '';
+  dateien.forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'thumb';
+    const img = document.createElement('img'); img.src = URL.createObjectURL(f); img.alt = f.name;
+    img.onload = () => URL.revokeObjectURL(img.src);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Bild entfernen');
+    b.onclick = () => { dateien.splice(i, 1); zeichneThumbs(); };
+    d.append(img, b); $('thumbs').append(d);
+  });
+}
+
+function leseBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(new Error('Bild konnte nicht gelesen werden.'));
+    r.readAsDataURL(blob);
+  });
+}
+
+// Große Fotos verkleinern (längste Seite 2560 px), damit der Upload auch mobil zuverlässig klappt.
+async function bereiten(file) {
+  let blob = file, mime = file.type || 'image/jpeg', name = file.name || 'bild.jpg';
+  if (file.size > 2.5 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/.test(mime)) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const klein = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+      if (klein) { blob = klein; mime = 'image/jpeg'; name = name.replace(/\.\w+$/, '') + '.jpg'; }
+    } catch (e) { /* Original verwenden */ }
+  }
+  if (blob.size > 12 * 1024 * 1024) throw new Error(name + ' ist zu groß (max. 12 MB).');
+  return { mime, name, data: await leseBase64(blob) };
+}
+
+// ── Absenden ──
+function zeigeFehler(t) { const f = $('fehler'); f.textContent = t; f.style.display = t ? 'block' : 'none'; }
+function fortschritt(text, prozent) {
+  $('prog').style.display = 'block'; $('progText').textContent = text; $('progBar').style.width = prozent + '%';
+}
+async function mitWiederholung(fn, n) {
+  for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 1200)); } }
+}
+
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  zeigeFehler('');
+  if (!$('name').value) return zeigeFehler('Bitte einen Namen wählen.');
+  const kanal = document.querySelector('input[name=kanal]:checked');
+  if (!kanal) return zeigeFehler('Bitte einen Kanal wählen.');
+
+  const art = aktuelleArt();
+  const base = {
+    code: $('code').value, name: $('name').value, kanal: kanal.value, art: art,
+    thema: $('thema').value, text: $('text').value, datum: $('datum').value
+  };
+  $('senden').disabled = true;
+  const fehlgeschlagen = [];
+  try {
+    merke('postName', base.name);
+    fortschritt('Wird gespeichert …', 5);
+    const { id } = await call('submit', base);
+
+    for (let i = 0; i < dateien.length; i++) {
+      fortschritt('Bild ' + (i + 1) + ' von ' + dateien.length + ' wird hochgeladen …', 10 + 80 * i / dateien.length);
+      try {
+        const b = await bereiten(dateien[i]);
+        await mitWiederholung(() => call('upload', { code: base.code, id, name: b.name, mime: b.mime, data: b.data }), 2);
+      } catch (e) { fehlgeschlagen.push((dateien[i].name || 'Bild ' + (i + 1)) + ' (' + e.message + ')'); }
+    }
+
+    fortschritt('Mails werden verschickt …', 95);
+    const fin = await mitWiederholung(() => call('finish', { code: base.code, id }), 2);
+
+    const frei = art === 'Freigabe';
+    $('fertigTitel').textContent = frei ? 'Zur Freigabe eingereicht' : 'Anforderung eingegangen';
+    $('fertigText').textContent = frei
+      ? 'Die Kommandanten wurden per Mail benachrichtigt. Die Entscheidung kommt per Mail.'
+      : 'Die Empfänger wurden benachrichtigt.';
+    $('nr').textContent = id;
+    const warn = [];
+    if (fehlgeschlagen.length) warn.push('Diese Bilder konnten nicht übertragen werden, bitte separat schicken:\n– ' + fehlgeschlagen.join('\n– '));
+    if (fin.mail && fin.mail !== 'ok' && fin.mail !== 'bereits abgeschlossen') warn.push('Hinweis zur Benachrichtigung: ' + fin.mail);
+    $('warn').textContent = warn.join('\n\n'); $('warn').style.display = warn.length ? 'block' : 'none';
+    $('form').hidden = true; $('fertig').hidden = false;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    zeigeFehler(e.message);
+  } finally {
+    $('senden').disabled = false;
+    $('prog').style.display = 'none';
+  }
+});
+
+$('neu').addEventListener('click', () => {
+  dateien = []; zeichneThumbs();
+  $('thema').value = ''; $('text').value = ''; $('datum').value = heute();
+  $('fertig').hidden = true; $('form').hidden = false;
+});
+
+// ───────────────── Freigabe-Seite ─────────────────
+let fz = null;
+
+async function startFreigabe() {
+  try {
+    fz = await call('freigabeLaden', { id: START.freigabe, t: START.t });
+  } catch (e) {
+    $('laden').textContent = e.message;
+    return;
+  }
+  $('titel').textContent = 'Freigabe';
+  document.title = 'Freigabe ' + fz.id + ' – FF Ebringen';
+  $('fNr').textContent = fz.id;
+  $('fStatus').textContent = fz.status;
+  $('fVon').textContent = 'Eingereicht von ' + fz.von + ' am ' + fz.eingang;
+  $('fKanal').innerHTML = fz.kanaele.map(k => '<option' + (k === fz.kanal ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
+  $('fThema').value = fz.thema; $('fText').value = fz.text; $('fDatum').value = fz.datum;
+  $('fName').innerHTML = '<option value="">– bitte wählen –</option>' + fz.freigeber.map(n => '<option>' + esc(n) + '</option>').join('');
+  const n = erinnere('freigeberName'); if (n && fz.freigeber.indexOf(n) >= 0) $('fName').value = n;
+
+  if (fz.bilder.length) {
+    $('fBilderBox').hidden = false;
+    $('fThumbs').innerHTML = fz.bilder.map(b => '<div class="thumb">' + (b.thumb ? '<img src="' + esc(b.thumb) + '" alt="' + esc(b.name) + '">' : esc(b.name)) + '</div>').join('');
+    $('fOrdner').href = fz.ordner;
+  }
+
+  if (!fz.offen) {
+    $('fStatus').classList.add('fertig');
+    $('fBanner').hidden = false;
+    $('fBanner').textContent = 'Bereits entschieden: ' + fz.status + (fz.entschiedenVon ? ' von ' + fz.entschiedenVon : '') +
+      (fz.entschiedenAm ? ' am ' + fz.entschiedenAm : '') + (fz.kommentar ? '. Kommentar: ' + fz.kommentar : '');
+    ['fKanal', 'fThema', 'fText', 'fDatum'].forEach(i => $(i).disabled = true);
+    $('fEntscheidung').hidden = true;
+  }
+  $('laden').hidden = true;
+  $('freigabe').hidden = false;
+}
+
+async function entscheide(art) {
+  $('fFehler').style.display = 'none';
+  const zeigeF = t => { $('fFehler').textContent = t; $('fFehler').style.display = 'block'; };
+  if (!$('fName').value) return zeigeF('Bitte wählen, wer entscheidet.');
+  const kommentar = $('fKommentar').value.trim();
+  if (art === 'ueberarbeiten' && !kommentar) return zeigeF('Bitte im Kommentar schreiben, was überarbeitet werden soll.');
+  if (art === 'ablehnen' && !confirm('Diese Idee wirklich ablehnen?')) return;
+
+  ['bFrei', 'bUeb', 'bAbl'].forEach(i => $(i).disabled = true);
+  try {
+    merke('freigeberName', $('fName').value);
+    const r = await call('freigabeEntscheiden', {
+      id: START.freigabe, t: START.t, name: $('fName').value, entscheidung: art, kommentar: kommentar,
+      kanal: $('fKanal').value, thema: $('fThema').value, text: $('fText').value, datum: $('fDatum').value
+    });
+    $('fEntscheidung').hidden = true;
+    ['fKanal', 'fThema', 'fText', 'fDatum'].forEach(i => $(i).disabled = true);
+    $('fStatus').textContent = r.status; $('fStatus').classList.add('fertig');
+    $('fFertigTitel').textContent = r.status;
+    $('fFertigText').textContent = art === 'freigeben' ? 'Der Beitrag ist freigegeben. Alle Empfänger wurden per Mail informiert.'
+      : art === 'ueberarbeiten' ? 'Die Idee geht zur Überarbeitung zurück. Die Redaktion wurde per Mail informiert.'
+      : 'Die Idee wurde abgelehnt. Die Redaktion wurde per Mail informiert.';
+    const w = r.mail && r.mail !== 'ok' ? 'Hinweis zur Benachrichtigung: ' + r.mail : '';
+    $('fWarn').textContent = w; $('fWarn').style.display = w ? 'block' : 'none';
+    $('fFertig').hidden = false;
+    window.scrollTo(0, document.body.scrollHeight);
+  } catch (e) {
+    zeigeF(e.message);
+    ['bFrei', 'bUeb', 'bAbl'].forEach(i => $(i).disabled = false);
+  }
+}
+$('bFrei').addEventListener('click', () => entscheide('freigeben'));
+$('bUeb').addEventListener('click', () => entscheide('ueberarbeiten'));
+$('bAbl').addEventListener('click', () => entscheide('ablehnen'));
+
+// ───────────────── Übersicht (Redaktion) ─────────────────
+let PIN = '';
+try { PIN = sessionStorage.getItem('adminPin') || ''; } catch (e) {}
+let adminDaten = null;
+let aktuell = null;
+
+function badgeKlasse(status) {
+  if (status === 'Neu') return 's-neu';
+  if (status === 'Freigegeben' || status === 'Erledigt') return 's-ok';
+  if (status === 'Abgelehnt' || status === 'Wird übermittelt') return 's-grau';
+  return '';   // Freigabe offen, Überarbeiten, In Arbeit
+}
+function aFehler(id, t) { const f = $(id); f.textContent = t; f.style.display = t ? 'block' : 'none'; }
+function pinPruefung(e) {
+  if (/PIN|Fehlversuche|gesperrt/.test(e.message)) {
+    PIN = ''; try { sessionStorage.removeItem('adminPin'); } catch (x) {}
+    $('aListeBox').hidden = true; $('aDetail').hidden = true; $('aPin').hidden = false;
+    aFehler('aPinFehler', e.message);
+    return true;
+  }
+  return false;
+}
+
+function adminOeffnen() {
+  $('form').hidden = true; $('fertig').hidden = true; $('foot').hidden = true; $('admin').hidden = false;
+  aFehler('aPinFehler', '');
+  if (!cfg.adminPinNoetig || PIN) ladeListe().catch(e => { if (!pinPruefung(e)) { $('aPin').hidden = false; aFehler('aPinFehler', e.message); } });
+  else { $('aPin').hidden = false; $('aListeBox').hidden = true; $('aDetail').hidden = true; }
+}
+function adminSchliessen() {
+  $('admin').hidden = true; $('foot').hidden = false; $('form').hidden = false;
+}
+$('adminLink').addEventListener('click', e => { e.preventDefault(); adminOeffnen(); });
+$('aZurueck1').addEventListener('click', adminSchliessen);
+$('aZurueck2').addEventListener('click', adminSchliessen);
+
+$('aPinOk').addEventListener('click', async () => {
+  aFehler('aPinFehler', '');
+  PIN = $('pin').value;
+  $('aPinOk').disabled = true;
+  try { await ladeListe(); try { sessionStorage.setItem('adminPin', PIN); } catch (e) {} $('pin').value = ''; }
+  catch (e) { PIN = ''; aFehler('aPinFehler', e.message); }
+  finally { $('aPinOk').disabled = false; }
+});
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('aPinOk').click(); } });
+
+async function ladeListe() {
+  adminDaten = await call('adminListe', { pin: PIN });
+  $('aPin').hidden = true; $('aDetail').hidden = true; $('aListeBox').hidden = false;
+  if (!$('aFilter').options.length) {
+    $('aFilter').innerHTML = '<option value="offen">Offene (in Arbeit, wartet auf Freigabe)</option><option value="alle">Alle</option>' +
+      adminDaten.stati.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('') +
+      '<option value="Wird übermittelt">Unvollständig (Upload abgebrochen)</option>';
+  }
+  zeichneListe();
+}
+
+const OFFEN = ['Neu', 'In Arbeit', 'Freigabe offen', 'Überarbeiten'];
+function zeichneListe() {
+  const f = $('aFilter').value, q = $('aSuche').value.trim().toLowerCase();
+  const liste = adminDaten.eintraege.filter(e =>
+    (f === 'alle' || (f === 'offen' ? OFFEN.indexOf(e.status) >= 0 : e.status === f)) &&
+    (!q || (e.id + ' ' + e.thema + ' ' + e.von + ' ' + e.kanal).toLowerCase().indexOf(q) >= 0));
+  $('aAnzahl').textContent = liste.length + ' von ' + adminDaten.eintraege.length + ' Einträgen';
+  $('aListe').innerHTML = liste.map(e =>
+    '<div class="eintrag" data-id="' + esc(e.id) + '">' +
+      '<div class="ez"><span><b>' + esc(e.id) + '</b> · ' + (e.art === 'Freigabe' ? 'Idee' : 'Anforderung') + '</span>' +
+      '<span class="badge ' + badgeKlasse(e.status) + '">' + esc(e.status) + '</span></div>' +
+      '<div class="et">' + esc(e.thema) + '</div>' +
+      '<div class="em">' + esc(e.von) + ' · ' + esc(e.datum) + ' · ' + esc(e.kanal) + (e.bilder ? ' · 📷 ' + e.bilder : '') + '</div>' +
+      (e.notiz ? '<div class="en">' + esc(e.notiz) + '</div>' : '') +
+    '</div>').join('') || '<div class="card">Keine Einträge.</div>';
+}
+$('aFilter').addEventListener('change', zeichneListe);
+$('aSuche').addEventListener('input', zeichneListe);
+$('aListe').addEventListener('click', e => {
+  const k = e.target.closest('.eintrag'); if (k) oeffneDetail(k.dataset.id);
+});
+
+async function oeffneDetail(id) {
+  $('aInfo').hidden = true;
+  $('aListeBox').hidden = true; $('aDetail').hidden = false;
+  $('aDLaden').hidden = false; $('aDInhalt').hidden = true; aFehler('aDFehler', '');
+  window.scrollTo(0, 0);
+  try {
+    const d = await call('adminDetail', { pin: PIN, id: id });
+    aktuell = d;
+    $('aDNr').textContent = d.id;
+    $('aDArt').textContent = d.art === 'Freigabe' ? 'Idee' : 'Anforderung';
+    $('aDVon').textContent = (d.art === 'Freigabe' ? 'Eingereicht von ' : 'Angefordert von ') + d.von + ' am ' + d.eingang;
+    const sl = d.stati.concat(d.stati.indexOf(d.status) < 0 ? [d.status] : []);
+    $('aDStatus').innerHTML = sl.map(x => '<option' + (x === d.status ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+    $('aDKanal').innerHTML = d.kanaele.map(k => '<option' + (k === d.kanal ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
+    $('aDThema').value = d.thema; $('aDText').value = d.text; $('aDDatum').value = d.datum; $('aDNotiz').value = d.notiz;
+    if (d.entschiedenVon) {
+      $('aDEntsch').hidden = false;
+      $('aDEntsch').textContent = 'Entscheidung: ' + d.entschiedenVon + (d.entschiedenAm ? ' am ' + d.entschiedenAm : '') + (d.kommentar ? '. Kommentar: ' + d.kommentar : '');
+    } else { $('aDEntsch').hidden = true; }
+    $('aDBilderBox').hidden = !d.bilder.length;
+    $('aDThumbs').innerHTML = d.bilder.map(b => '<div class="thumb">' + (b.thumb ? '<img src="' + esc(b.thumb) + '" alt="' + esc(b.name) + '">' : esc(b.name)) + '</div>').join('');
+    $('aDOrdner').href = d.ordner;
+    $('aDLaden').hidden = true; $('aDInhalt').hidden = false;
+  } catch (e) {
+    if (!pinPruefung(e)) { $('aDLaden').textContent = e.message; }
+  }
+}
+$('aDZurueck').addEventListener('click', () => { $('aDetail').hidden = true; $('aListeBox').hidden = false; });
+
+$('aDSpeichern').addEventListener('click', async () => {
+  aFehler('aDFehler', '');
+  $('aDSpeichern').disabled = true;
+  try {
+    await call('adminSpeichern', {
+      pin: PIN, id: aktuell.id, status: $('aDStatus').value, kanal: $('aDKanal').value,
+      thema: $('aDThema').value, text: $('aDText').value, datum: $('aDDatum').value, notiz: $('aDNotiz').value
+    });
+    await ladeListe();
+    $('aInfo').textContent = aktuell.id + ' gespeichert.'; $('aInfo').hidden = false;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    if (!pinPruefung(e)) aFehler('aDFehler', e.message);
+  } finally { $('aDSpeichern').disabled = false; }
+});
+
+start();
+</script>
+</body>
+</html>
