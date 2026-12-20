@@ -584,7 +584,7 @@ async function ladeListe() {
   adminDaten = await call('adminListe', { pin: PIN });
   $('aPin').hidden = true; $('aDetail').hidden = true; $('aListeBox').hidden = false;
   if (!$('aFilter').options.length) {
-    $('aFilter').innerHTML = '<option value="offen">Offene (in Arbeit, wartet auf Freigabe)</option><option value="alle">Alle</option>' +
+    $('aFilter').innerHTML = '<option value="alle">Alle</option><option value="offen">Offene (in Arbeit, wartet auf Freigabe)</option>' +
       adminDaten.stati.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('') +
       '<option value="Wird übermittelt">Unvollständig (Upload abgebrochen)</option>';
   }
