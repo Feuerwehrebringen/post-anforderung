@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!-- ============================================================
      EINSTELLUNG FÜR GITHUB: hier die Apps-Script-Web-App-URL eintragen (endet auf /exec).
-     Leer lassen, solange die Seite direkt von Apps Script ausgeliefert wird.
+     Diese Version ist für GitHub Pages gedacht. In Apps Script selbst das Feld leer lassen.
      ============================================================ -->
 <script>
-const API_URL = '';   // z. B. 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9tlAFqncblS1K3UlXnks3nhRyVKWErlP-Dw4KcA0f3lSpT/exec'
+const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9tlAFqncblS1K3UlXnks3nhRyVKWErlP-Dw4KcA0f3lSpT/exec';
 </script>
 <html lang="de">
 <head>
@@ -265,8 +265,11 @@ function call(action, payload) {
         .api(action, payload);
     } else {
       // text/plain vermeidet den CORS-Preflight bei Apps-Script-Web-Apps
+      if (!API_URL) return reject(new Error('Die API-URL fehlt: In der Index.html ganz oben (Zeile 6) die Apps-Script-URL bei API_URL eintragen.'));
       fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
-        .then(r => r.json()).then(fertig).catch(reject);
+        .then(r => r.text())
+        .then(t => { let j; try { j = JSON.parse(t); } catch (e) { throw new Error('Das Backend hat keine Daten geliefert. Bereitstellung prüfen: Zugriff „Jeder“, neue Version, URL endet auf /exec.'); } return j; })
+        .then(fertig).catch(reject);
     }
   });
 }
