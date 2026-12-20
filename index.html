@@ -117,8 +117,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
 
     <label class="l" for="name" id="nameLabel">Wer fordert an?</label>
     <select id="name"></select>
-    <input type="text" id="nameFrei" list="namenListe" maxlength="60" placeholder="Vor- und Nachname" autocomplete="off">
-    <datalist id="namenListe"></datalist>
+    <input type="text" id="nameFrei" maxlength="60" placeholder="Vor- und Nachname" autocomplete="off">
 
     <div id="emailBox">
       <label class="l" for="email">E-Mail für die Rückmeldung (optional)</label>
@@ -346,11 +345,11 @@ function namenAnwenden() {
   const frei = aktuelleArt() === 'Freigabe';
   // Ideen: Name frei eintippen. Direkt anfordern: nur Führungskräfte aus der Liste.
   $('name').hidden = frei; $('nameFrei').hidden = !frei; $('emailBox').hidden = !frei;
-  $('namenListe').innerHTML = cfg.namen.map(n => '<option value="' + esc(n) + '">').join('');
   if (!frei) {
     const vorher = $('name').value || erinnere('postName');
-    $('name').innerHTML = '<option value="">– bitte wählen –</option>' + cfg.fuehrung.map(n => '<option>' + esc(n) + '</option>').join('');
-    if (vorher && cfg.fuehrung.indexOf(vorher) >= 0) $('name').value = vorher;
+    const leitung = cfg.fuehrung && cfg.fuehrung.length ? cfg.fuehrung : cfg.namen;   // Rückfall: alle Namen
+    $('name').innerHTML = '<option value="">– bitte wählen –</option>' + leitung.map(n => '<option>' + esc(n) + '</option>').join('');
+    if (vorher && leitung.indexOf(vorher) >= 0) $('name').value = vorher;
   }
 }
 function artAnwenden() {
