@@ -110,19 +110,19 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
           <span class="kd">Du hast eine Idee, einen Text oder Bilder? Die Kommandanten schauen es an und geben es für die Redaktion frei.</span></span></label>
       <label><input type="radio" name="art" value="Anforderung">
         <span class="karte"><span class="kt">📝 Beitrag anfordern</span>
-          <span class="kf">Nur für Kommandanten &amp; Führungskräfte</span>
+          <span class="kf">Nur für Kommandanten</span>
           <span class="kd">Du brauchst direkt einen Beitrag? Geht ohne Freigabe sofort an die Redaktion.</span></span></label>
     </div>
     <div class="info" id="artInfo"></div>
 
     <label class="l" for="name" id="nameLabel">Wer fordert an?</label>
     <select id="name"></select>
-    <input type="text" id="nameFrei" list="namenListe" maxlength="60" placeholder="Vor- und Nachname" autocomplete="name">
+    <input type="text" id="nameFrei" list="namenListe" maxlength="60" placeholder="Vor- und Nachname" autocomplete="off">
     <datalist id="namenListe"></datalist>
 
     <div id="emailBox">
       <label class="l" for="email">E-Mail für die Rückmeldung (optional)</label>
-      <input type="email" id="email" maxlength="120" placeholder="name@beispiel.de" autocomplete="email">
+      <input type="email" id="email" maxlength="120" placeholder="name@beispiel.de" autocomplete="off">
       <div class="hint">Damit du erfährst, ob deine Idee freigegeben wurde. Wird nur dafür verwendet.</div>
     </div>
 
@@ -347,10 +347,7 @@ function namenAnwenden() {
   // Ideen: Name frei eintippen. Direkt anfordern: nur Führungskräfte aus der Liste.
   $('name').hidden = frei; $('nameFrei').hidden = !frei; $('emailBox').hidden = !frei;
   $('namenListe').innerHTML = cfg.namen.map(n => '<option value="' + esc(n) + '">').join('');
-  if (frei) {
-    if (!$('nameFrei').value) $('nameFrei').value = erinnere('postName') || '';
-    if (!$('email').value) $('email').value = erinnere('postMail') || '';
-  } else {
+  if (!frei) {
     const vorher = $('name').value || erinnere('postName');
     $('name').innerHTML = '<option value="">– bitte wählen –</option>' + cfg.fuehrung.map(n => '<option>' + esc(n) + '</option>').join('');
     if (vorher && cfg.fuehrung.indexOf(vorher) >= 0) $('name').value = vorher;
@@ -443,7 +440,7 @@ $('form').addEventListener('submit', async ev => {
   $('senden').disabled = true;
   const fehlgeschlagen = [];
   try {
-    merke('postName', base.name); if (frei) merke('postMail', base.email);
+    if (!frei) merke('postName', base.name);
     fortschritt('Wird gespeichert …', 5);
     const { id } = await call('submit', base);
 
@@ -479,7 +476,7 @@ $('form').addEventListener('submit', async ev => {
 
 $('neu').addEventListener('click', () => {
   dateien = []; zeichneThumbs();
-  $('thema').value = ''; $('text').value = ''; $('datum').value = heute();
+  $('thema').value = ''; $('text').value = ''; $('datum').value = heute(); $('nameFrei').value = ''; $('email').value = '';
   $('fertig').hidden = true; $('form').hidden = false;
 });
 
