@@ -45,6 +45,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
   .kt { display:block; font-weight:700; font-size:16px; }
   .kf { display:block; font-size:12px; font-weight:700; color:var(--rot); text-transform:uppercase; letter-spacing:.3px; margin:3px 0 6px; }
   .kd { display:block; font-size:13px; color:#555; }
+  input[type=email] { width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--rand); border-radius:8px; background:#fff; font-family:inherit; }
   .info { font-size:13px; color:#555; background:var(--grau); border-radius:8px; padding:9px 12px; margin:10px 0 0; }
   .hint { font-size:12px; color:#666; margin-top:4px; }
   .drop { display:block; text-align:center; padding:18px; border:2px dashed var(--rand); border-radius:8px; cursor:pointer; color:#555; }
@@ -103,19 +104,27 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
   <!-- ===== Formular: Anforderung / Idee zur Freigabe ===== -->
   <form class="card" id="form" hidden autocomplete="off">
     <div class="modus" id="modus">
-      <label><input type="radio" name="art" value="Anforderung" checked>
-        <span class="karte"><span class="kt">📝 Beitrag anfordern</span>
-          <span class="kf">Für Kommandanten &amp; Führungskräfte</span>
-          <span class="kd">Du brauchst einen Beitrag? Die Redaktion schreibt und veröffentlicht ihn für dich.</span></span></label>
-      <label><input type="radio" name="art" value="Freigabe">
+      <label><input type="radio" name="art" value="Freigabe" checked>
         <span class="karte"><span class="kt">💡 Idee zur Freigabe</span>
-          <span class="kf">Für die Redaktion</span>
-          <span class="kd">Du hast eine Idee oder einen fertigen Text? Die Kommandanten prüfen und geben frei.</span></span></label>
+          <span class="kf">Für alle Kameraden</span>
+          <span class="kd">Du hast eine Idee, einen Text oder Bilder? Die Kommandanten schauen es an und geben es für die Redaktion frei.</span></span></label>
+      <label><input type="radio" name="art" value="Anforderung">
+        <span class="karte"><span class="kt">📝 Beitrag anfordern</span>
+          <span class="kf">Nur für Kommandanten &amp; Führungskräfte</span>
+          <span class="kd">Du brauchst direkt einen Beitrag? Geht ohne Freigabe sofort an die Redaktion.</span></span></label>
     </div>
     <div class="info" id="artInfo"></div>
 
     <label class="l" for="name" id="nameLabel">Wer fordert an?</label>
-    <select id="name" required></select>
+    <select id="name"></select>
+    <input type="text" id="nameFrei" list="namenListe" maxlength="60" placeholder="Vor- und Nachname" autocomplete="name">
+    <datalist id="namenListe"></datalist>
+
+    <div id="emailBox">
+      <label class="l" for="email">E-Mail für die Rückmeldung (optional)</label>
+      <input type="email" id="email" maxlength="120" placeholder="name@beispiel.de" autocomplete="email">
+      <div class="hint">Damit du erfährst, ob deine Idee freigegeben wurde. Wird nur dafür verwendet.</div>
+    </div>
 
     <label class="l">Wo soll der Beitrag erscheinen?</label>
     <div class="chips" id="kanaele"></div>
@@ -203,7 +212,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwbea-w5agksYaZWcEHFh9t
     </div>
   </div>
 
-  <p class="foot" id="foot" hidden><a href="#" class="link" id="adminLink">🔒 Übersicht für die Redaktion</a></p>
+  <p class="foot" id="foot" hidden><a href="#" class="link" id="adminLink">🔒 Übersicht (Redaktion)</a></p>
 
   <!-- ===== Übersicht: alle Anforderungen ansehen und bearbeiten ===== -->
   <div id="admin" hidden>
@@ -318,15 +327,12 @@ async function start() {
   }
   $('titel').textContent = cfg.titel;
   document.title = cfg.titel + ' – FF Ebringen';
-  $('name').innerHTML = '<option value="">– bitte wählen –</option>' +
-    cfg.namen.map(n => '<option>' + esc(n) + '</option>').join('');
   $('kanaele').innerHTML = cfg.kanaele.map((k, i) =>
     '<label><input type="radio" name="kanal" value="' + esc(k) + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(k) + '</span></label>').join('');
   $('codeBox').hidden = !cfg.codeNoetig;
   $('bilderHint').textContent = 'Bis zu ' + cfg.maxBilder + ' Bilder.';
   $('datum').value = heute();
   $('datum').min = heute();
-  const n = erinnere('postName'); if (n && cfg.namen.indexOf(n) >= 0) $('name').value = n;
   document.querySelectorAll('input[name=art]').forEach(r => r.addEventListener('change', artAnwenden));
   artAnwenden();
   $('laden').hidden = true;
@@ -336,9 +342,24 @@ async function start() {
 }
 
 function aktuelleArt() { return document.querySelector('input[name=art]:checked').value; }
+function namenAnwenden() {
+  const frei = aktuelleArt() === 'Freigabe';
+  // Ideen: Name frei eintippen. Direkt anfordern: nur Führungskräfte aus der Liste.
+  $('name').hidden = frei; $('nameFrei').hidden = !frei; $('emailBox').hidden = !frei;
+  $('namenListe').innerHTML = cfg.namen.map(n => '<option value="' + esc(n) + '">').join('');
+  if (frei) {
+    if (!$('nameFrei').value) $('nameFrei').value = erinnere('postName') || '';
+    if (!$('email').value) $('email').value = erinnere('postMail') || '';
+  } else {
+    const vorher = $('name').value || erinnere('postName');
+    $('name').innerHTML = '<option value="">– bitte wählen –</option>' + cfg.fuehrung.map(n => '<option>' + esc(n) + '</option>').join('');
+    if (vorher && cfg.fuehrung.indexOf(vorher) >= 0) $('name').value = vorher;
+  }
+}
 function artAnwenden() {
   const frei = aktuelleArt() === 'Freigabe';
-  $('nameLabel').textContent = frei ? 'Wer reicht ein?' : 'Wer fordert an?';
+  namenAnwenden();
+  $('nameLabel').textContent = frei ? 'Dein Name' : 'Wer fordert an?';
   $('artInfo').textContent = frei
     ? 'Ablauf: Die Kommandanten bekommen eine Mail mit Link. Sie geben den Beitrag frei, ändern ihn, schicken ihn zurück oder lehnen ihn ab. Du bekommst die Entscheidung per Mail.'
     : 'Ablauf: Die Redaktion bekommt deine Anforderung per Mail und kümmert sich um den Beitrag.';
@@ -408,19 +429,21 @@ async function mitWiederholung(fn, n) {
 $('form').addEventListener('submit', async ev => {
   ev.preventDefault();
   zeigeFehler('');
-  if (!$('name').value) return zeigeFehler('Bitte einen Namen wählen.');
+  const frei = aktuelleArt() === 'Freigabe';
+  const eingabeName = frei ? $('nameFrei').value.trim() : $('name').value;
+  if (!eingabeName) return zeigeFehler(frei ? 'Bitte deinen Namen eintragen.' : 'Bitte einen Namen wählen.');
   const kanal = document.querySelector('input[name=kanal]:checked');
   if (!kanal) return zeigeFehler('Bitte einen Kanal wählen.');
 
   const art = aktuelleArt();
   const base = {
-    code: $('code').value, name: $('name').value, kanal: kanal.value, art: art,
+    code: $('code').value, name: eingabeName, email: frei ? $('email').value.trim() : '', kanal: kanal.value, art: art,
     thema: $('thema').value, text: $('text').value, datum: $('datum').value
   };
   $('senden').disabled = true;
   const fehlgeschlagen = [];
   try {
-    merke('postName', base.name);
+    merke('postName', base.name); if (frei) merke('postMail', base.email);
     fortschritt('Wird gespeichert …', 5);
     const { id } = await call('submit', base);
 
@@ -435,7 +458,6 @@ $('form').addEventListener('submit', async ev => {
     fortschritt('Mails werden verschickt …', 95);
     const fin = await mitWiederholung(() => call('finish', { code: base.code, id }), 2);
 
-    const frei = art === 'Freigabe';
     $('fertigTitel').textContent = frei ? 'Zur Freigabe eingereicht' : 'Anforderung eingegangen';
     $('fertigText').textContent = frei
       ? 'Die Kommandanten wurden per Mail benachrichtigt. Die Entscheidung kommt per Mail.'
